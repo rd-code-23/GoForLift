@@ -98,6 +98,14 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   expect(
     screen.queryByRole('link', { name: /Push Day/ }),
   ).not.toBeInTheDocument();
+  expect(
+    await screen.findByRole('heading', { name: 'Narrow Press' }),
+  ).toBeVisible();
+  expect(screen.getByText('Set 1 of 3')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Start' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
   firstVisit.unmount();
 
   expect(localStorage.getItem('goforlift-guest-exercises')).toContain(
