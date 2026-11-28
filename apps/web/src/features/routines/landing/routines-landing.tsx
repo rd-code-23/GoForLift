@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 
 import { useApplicationIdentity } from '@/app/application-identity';
 import { AddActionButton } from '@/components/ui/add-action-button';
+import { Button } from '@/components/ui/button';
 import { PageTitle } from '@/components/ui/page-title';
 import { cn } from '@/lib/utils';
 import { useRoutines } from '../api/routines.query';
@@ -131,12 +132,11 @@ function RoutineCard({ routine }: RoutineCardProps) {
   const exerciseLabel = routine.exerciseCount === 1 ? 'exercise' : 'exercises';
 
   return (
-    <li>
+    <li className="rounded-xl border bg-surface shadow-sm">
       <Link
         className={cn(
-          'block rounded-xl border p-5 shadow-sm',
-          'bg-surface',
-          'transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'block rounded-t-xl p-5',
+          'transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         )}
         params={{ routineId: routine.id }}
         to="/routines/$routineId/edit"
@@ -160,6 +160,13 @@ function RoutineCard({ routine }: RoutineCardProps) {
           )}
         </div>
       </Link>
+      <div className="px-5 pb-5">
+        <Button asChild>
+          <Link params={{ routineId: routine.id }} to="/workouts/$routineId">
+            Start Workout
+          </Link>
+        </Button>
+      </div>
     </li>
   );
 }
