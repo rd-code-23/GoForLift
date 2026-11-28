@@ -102,10 +102,18 @@ it('manages guest routines and custom exercises with only catalog reads', async 
     await screen.findByRole('heading', { name: 'Narrow Press' }),
   ).toBeVisible();
   expect(screen.getByText('Set 1 of 3')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Start' })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
+  expect(screen.getByRole('timer')).toHaveTextContent('00:00');
+  await user.click(screen.getByRole('button', { name: 'Start' }));
+  expect(
+    screen.getByRole('button', { name: 'Workout Started' }),
+  ).toBeDisabled();
+  expect(
+    await screen.findByText(
+      '00:01',
+      { selector: '[role="timer"]' },
+      { timeout: 3000 },
+    ),
+  ).toBeVisible();
   firstVisit.unmount();
 
   expect(localStorage.getItem('goforlift-guest-exercises')).toContain(
