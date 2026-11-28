@@ -91,6 +91,13 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   expect(createGuestRoutinesStore().getState().routines[0]?.input.name).toBe(
     'Push Day',
   );
+  await user.click(screen.getByRole('link', { name: 'Start Workout' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Push Day' }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('link', { name: /Push Day/ }),
+  ).not.toBeInTheDocument();
   firstVisit.unmount();
 
   expect(localStorage.getItem('goforlift-guest-exercises')).toContain(
