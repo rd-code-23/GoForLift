@@ -93,7 +93,7 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   );
   await user.click(screen.getByRole('link', { name: 'Start Workout' }));
   expect(
-    await screen.findByRole('heading', { name: 'Push Day' }),
+    await screen.findByRole('heading', { name: 'Push Day', level: 1 }),
   ).toBeVisible();
   expect(
     screen.queryByRole('link', { name: /Push Day/ }),
