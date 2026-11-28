@@ -6,12 +6,16 @@ import { Button } from '@/components/ui/button';
 type WorkoutStartCardProps = {
   exercise: CreateRoutineInput['exercises'][number];
   exerciseName: string;
+  hasStarted: boolean;
+  onStart: () => void;
   nextExerciseName?: string;
 };
 
 export function WorkoutStartCard({
   exercise,
   exerciseName,
+  hasStarted,
+  onStart,
   nextExerciseName,
 }: WorkoutStartCardProps) {
   return (
@@ -34,11 +38,12 @@ export function WorkoutStartCard({
         />
       </dl>
       <Button
-        aria-disabled="true"
         className="h-14 w-full text-lg"
+        disabled={hasStarted}
+        onClick={onStart}
         type="button"
       >
-        Start
+        {hasStarted ? 'Workout Started' : 'Start'}
       </Button>
       {(exercise.sets > 1 || nextExerciseName) && (
         <p className="rounded-lg bg-surface-elevated px-3 py-4 text-sm text-muted-foreground">
