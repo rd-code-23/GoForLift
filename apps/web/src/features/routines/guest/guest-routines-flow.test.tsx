@@ -24,6 +24,7 @@ afterEach(() => {
   useGuestExercisesStore.setState({ exercises: [] });
   useGuestExercisesStore.persist.clearStorage();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 async function renderGuestApp() {
@@ -105,15 +106,20 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   expect(screen.getByRole('timer')).toHaveTextContent('00:00');
   await user.click(screen.getByRole('button', { name: 'Start' }));
   expect(
-    screen.getByRole('button', { name: 'Workout Started' }),
-  ).toBeDisabled();
-  expect(
     await screen.findByText(
       '00:01',
       { selector: '[role="timer"]' },
       { timeout: 3000 },
     ),
   ).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Complete Set' }));
+  const restTimer = screen.getByRole('timer', { name: 'Rest countdown' });
+  expect(restTimer).toHaveTextContent('01:00');
+  const restStartedAt = Date.now();
+  const clock = vi.spyOn(Date, 'now');
+  clock.mockReturnValue(restStartedAt + 61_000);
+  expect(await screen.findByText('00:00')).toBe(restTimer);
+  clock.mockRestore();
   firstVisit.unmount();
 
   expect(localStorage.getItem('goforlift-guest-exercises')).toContain(

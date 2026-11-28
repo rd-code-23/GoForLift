@@ -1,20 +1,20 @@
 /** Renders the selected routine's workout start preview. */
-import { useState } from 'react';
-
 import { LoadingState } from '@/components/ui/loading-state';
 import { PageTitle } from '@/components/ui/page-title';
 import { useWorkoutRoutine } from './use-workout-routine';
+import { useWorkoutSession } from './use-workout-session';
 import { WorkoutExerciseOverview } from './workout-exercise-overview';
+import { WorkoutRestTimer } from './workout-rest-timer';
 import { WorkoutStartCard } from './workout-start-card';
 import { WorkoutStats } from './workout-stats';
 
 export function WorkoutPage({ routineId }: { routineId: string }) {
+  return <RoutineWorkout key={routineId} routineId={routineId} />;
+}
+
+function RoutineWorkout({ routineId }: { routineId: string }) {
   const { routine, isPending } = useWorkoutRoutine(routineId);
-  const [start, setStart] = useState<{
-    routineId: string;
-    timestamp: number;
-  }>();
-  const startedAt = start?.routineId === routineId ? start.timestamp : null;
+  const { workout, startWorkout, completeSet } = useWorkoutSession();
 
   if (isPending) {
     return <LoadingState label="Loading routine…" />;
@@ -22,6 +22,15 @@ export function WorkoutPage({ routineId }: { routineId: string }) {
 
   if (!routine) {
     return <p role="alert">We couldn't load this routine.</p>;
+  }
+
+  if (workout.phase === 'resting') {
+    return (
+      <WorkoutRestTimer
+        durationSeconds={workout.durationSeconds}
+        endsAt={workout.endsAt}
+      />
+    );
   }
 
   const orderedExercises = [...routine.exercises].sort(
@@ -32,6 +41,7 @@ export function WorkoutPage({ routineId }: { routineId: string }) {
     (total, exercise) => total + exercise.sets,
     0,
   );
+  const startedAt = workout.phase === 'active' ? workout.startedAt : null;
 
   return (
     <section className="space-y-5">
@@ -42,14 +52,16 @@ export function WorkoutPage({ routineId }: { routineId: string }) {
             <WorkoutStartCard
               exercise={firstExercise}
               exerciseName={firstExercise.name}
-              hasStarted={startedAt !== null}
-              onStart={() => setStart({ routineId, timestamp: Date.now() })}
+              hasStarted={workout.phase === 'active'}
+              onCompleteSet={() =>
+                completeSet(firstExercise.restBetweenSetsSeconds)
+              }
+              onStart={startWorkout}
               nextExerciseName={nextExercise?.name}
             />
           </div>
           <div className="lg:col-start-3 lg:row-start-1">
             <WorkoutStats
-              key={routineId}
               startedAt={startedAt}
               totalExercises={orderedExercises.length}
               totalSets={totalSets}
