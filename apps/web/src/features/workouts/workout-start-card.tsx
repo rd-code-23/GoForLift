@@ -7,6 +7,7 @@ type WorkoutStartCardProps = {
   exercise: CreateRoutineInput['exercises'][number];
   exerciseName: string;
   hasStarted: boolean;
+  onCompleteSet: () => void;
   onStart: () => void;
   nextExerciseName?: string;
 };
@@ -15,6 +16,7 @@ export function WorkoutStartCard({
   exercise,
   exerciseName,
   hasStarted,
+  onCompleteSet,
   onStart,
   nextExerciseName,
 }: WorkoutStartCardProps) {
@@ -39,11 +41,10 @@ export function WorkoutStartCard({
       </dl>
       <Button
         className="h-14 w-full text-lg"
-        disabled={hasStarted}
-        onClick={onStart}
+        onClick={hasStarted ? onCompleteSet : onStart}
         type="button"
       >
-        {hasStarted ? 'Workout Started' : 'Start'}
+        {hasStarted ? 'Complete Set' : 'Start'}
       </Button>
       {(exercise.sets > 1 || nextExerciseName) && (
         <p className="rounded-lg bg-surface-elevated px-3 py-4 text-sm text-muted-foreground">
