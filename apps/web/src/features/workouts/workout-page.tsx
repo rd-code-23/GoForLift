@@ -2,11 +2,11 @@
 import { LoadingState } from '@/components/ui/loading-state';
 import { PageTitle } from '@/components/ui/page-title';
 import { useWorkoutRoutine } from './use-workout-routine';
-import { useWorkoutSession } from './use-workout-session';
-import { WorkoutExerciseOverview } from './workout-exercise-overview';
-import { WorkoutRestTimer } from './workout-rest-timer';
-import { WorkoutStartCard } from './workout-start-card';
-import { WorkoutStats } from './workout-stats';
+import { WorkoutExerciseOverview } from './preview/workout-exercise-overview';
+import { WorkoutStartCard } from './preview/workout-start-card';
+import { useWorkoutSession } from './session/use-workout-session';
+import { WorkoutRestTimer } from './session/workout-rest-timer';
+import { WorkoutStats } from './session/workout-stats';
 
 export function WorkoutPage({ routineId }: { routineId: string }) {
   return <RoutineWorkout key={routineId} routineId={routineId} />;
