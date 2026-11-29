@@ -115,6 +115,11 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   await user.click(screen.getByRole('button', { name: 'Complete Set' }));
   const restTimer = screen.getByRole('timer', { name: 'Rest countdown' });
   expect(restTimer).toHaveTextContent('01:00');
+  expect(screen.getByText(/^Set 2 of 3 ·/)).toBeInTheDocument();
+  expect(screen.getByText(/^Set 3 of 3 ·/).closest('li')).toHaveClass(
+    'hidden',
+    'lg:block',
+  );
   const restStartedAt = Date.now();
   const clock = vi.spyOn(Date, 'now');
   clock.mockReturnValue(restStartedAt + 61_000);

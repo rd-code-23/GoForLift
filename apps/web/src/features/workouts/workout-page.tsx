@@ -7,6 +7,7 @@ import { WorkoutStartCard } from './preview/workout-start-card';
 import { useWorkoutSession } from './session/use-workout-session';
 import { WorkoutRestTimer } from './session/workout-rest-timer';
 import { WorkoutStats } from './session/workout-stats';
+import { WorkoutUpcoming } from './session/workout-upcoming';
 
 export function WorkoutPage({ routineId }: { routineId: string }) {
   return <RoutineWorkout key={routineId} routineId={routineId} />;
@@ -24,18 +25,22 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
     return <p role="alert">We couldn't load this routine.</p>;
   }
 
-  if (workout.phase === 'resting') {
-    return (
-      <WorkoutRestTimer
-        durationSeconds={workout.durationSeconds}
-        endsAt={workout.endsAt}
-      />
-    );
-  }
-
   const orderedExercises = [...routine.exercises].sort(
     (first, second) => first.position - second.position,
   );
+
+  if (workout.phase === 'resting') {
+    return (
+      <div className="mx-auto grid w-full max-w-xl gap-5 lg:max-w-4xl lg:grid-cols-[minmax(0,1fr)_minmax(13rem,17rem)] lg:items-start">
+        <WorkoutRestTimer
+          durationSeconds={workout.durationSeconds}
+          endsAt={workout.endsAt}
+        />
+        <WorkoutUpcoming exercises={orderedExercises} />
+      </div>
+    );
+  }
+
   const [firstExercise, nextExercise] = orderedExercises;
   const totalSets = orderedExercises.reduce(
     (total, exercise) => total + exercise.sets,
