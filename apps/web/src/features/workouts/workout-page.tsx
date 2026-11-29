@@ -20,8 +20,14 @@ export function WorkoutPage({ routineId }: { routineId: string }) {
 function RoutineWorkout({ routineId }: { routineId: string }) {
   const { routine, isPending } = useWorkoutRoutine(routineId);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
-  const { workout, startWorkout, completeSet, finishRest, togglePause } =
-    useWorkoutSession();
+  const {
+    workout,
+    startWorkout,
+    completeSet,
+    finishRest,
+    togglePause,
+    undoLastSet,
+  } = useWorkoutSession();
 
   if (isPending) {
     return <LoadingState label="Loading routine…" />;
@@ -40,6 +46,20 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
     0,
   );
 
+  const canUndo =
+    workout.phase !== 'ready' && workout.lastCompletedPosition !== null;
+  const undoButton = (
+    <Button
+      className="min-h-11 w-full lg:w-auto"
+      disabled={!canUndo}
+      onClick={undoLastSet}
+      type="button"
+      variant="outline"
+    >
+      Undo Last Set
+    </Button>
+  );
+
   if (workout.phase === 'finished') {
     return (
       <section className="mx-auto max-w-sm space-y-5">
@@ -52,6 +72,7 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
           totalSets={totalSets}
           totalExercises={orderedExercises.length}
         />
+        <div className="flex justify-center">{undoButton}</div>
       </section>
     );
   }
@@ -91,6 +112,7 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
           onFinishRest={finishRest}
           onTogglePause={togglePause}
           pausedAt={workout.pausedAt}
+          undoButton={undoButton}
         />
       </>
     );
@@ -152,13 +174,14 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
               totalSets={totalSets}
             />
           </div>
-          <div className="flex flex-wrap gap-3 lg:col-span-3 lg:row-start-2 lg:border-t lg:pt-4">
+          <div className="flex flex-wrap gap-3 lg:col-span-3 lg:row-start-2 lg:justify-center lg:border-t lg:pt-4">
             <WorkoutPauseButton
               disabled={workout.phase === 'ready'}
               isPaused={isPaused}
               onTogglePause={togglePause}
             />
             {cancelButton}
+            {undoButton}
           </div>
           <div className="lg:col-start-1 lg:row-start-1">
             <WorkoutExerciseOverview

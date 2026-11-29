@@ -119,7 +119,15 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   await user.click(screen.getByRole('button', { name: 'Resume Workout' }));
   await user.click(screen.getByRole('button', { name: 'Complete Set' }));
   const restTimer = screen.getByRole('timer', { name: 'Rest countdown' });
-  expect(restTimer).toHaveTextContent('01:00');
+  await user.click(screen.getByRole('button', { name: 'Undo Last Set' }));
+  expect(restTimer).not.toBeInTheDocument();
+  expect(screen.getByText('Set 1 of 3')).toBeVisible();
+  expect(screen.getByText('0 / 3')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Undo Last Set' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Complete Set' }));
+  expect(
+    screen.getByRole('timer', { name: 'Rest countdown' }),
+  ).toHaveTextContent('01:00');
   expect(screen.getByText('Set 2 of 3')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Cancel Workout' }));
   expect(screen.getByText(/nothing will be saved to History/i)).toBeVisible();
