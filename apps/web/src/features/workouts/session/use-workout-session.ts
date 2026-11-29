@@ -126,8 +126,17 @@ export function useWorkoutSession() {
     });
   }
 
+  const canPause = workout.phase === 'active' || workout.phase === 'resting';
+  const pausedAt = canPause ? workout.pausedAt : null;
+  const canUndo =
+    workout.phase !== 'ready' && workout.lastCompletedPosition !== null;
+
   return {
     workout,
+    canPause,
+    canUndo,
+    isPaused: pausedAt !== null,
+    pausedAt,
     startWorkout,
     completeSet,
     finishRest,
