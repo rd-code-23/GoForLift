@@ -2,7 +2,11 @@
 import { useCallback, useState } from 'react';
 
 type SetPosition = { exerciseIndex: number; setNumber: number };
-type SessionProgress = { startedAt: number; completedSets: number };
+type SessionProgress = {
+  startedAt: number;
+  completedSets: number;
+  lastCompletedPosition: SetPosition | null;
+};
 type RunningProgress = SessionProgress & { pausedAt: number | null };
 
 type WorkoutState =
@@ -25,6 +29,7 @@ export function useWorkoutSession() {
       phase: 'active',
       startedAt: Date.now(),
       completedSets: 0,
+      lastCompletedPosition: null,
       pausedAt: null,
       position: { exerciseIndex: 0, setNumber: 1 },
     });
@@ -46,6 +51,7 @@ export function useWorkoutSession() {
       const progress = {
         startedAt: current.startedAt,
         completedSets: current.completedSets + 1,
+        lastCompletedPosition: current.position,
         pausedAt: null,
       };
       if (!nextPosition)
@@ -71,6 +77,7 @@ export function useWorkoutSession() {
         phase: 'active',
         startedAt: current.startedAt,
         completedSets: current.completedSets,
+        lastCompletedPosition: current.lastCompletedPosition,
         pausedAt: null,
         position: current.position,
       };
@@ -100,5 +107,31 @@ export function useWorkoutSession() {
     });
   }
 
-  return { workout, startWorkout, completeSet, finishRest, togglePause };
+  function undoLastSet() {
+    const now = Date.now();
+    setWorkout((current) => {
+      if (current.phase === 'ready' || !current.lastCompletedPosition)
+        return current;
+
+      const timeOnCompletionScreen =
+        current.phase === 'finished' ? now - current.finishedAt : 0;
+      return {
+        phase: 'active',
+        position: current.lastCompletedPosition,
+        startedAt: current.startedAt + timeOnCompletionScreen,
+        completedSets: current.completedSets - 1,
+        lastCompletedPosition: null,
+        pausedAt: current.phase === 'finished' ? null : current.pausedAt,
+      };
+    });
+  }
+
+  return {
+    workout,
+    startWorkout,
+    completeSet,
+    finishRest,
+    togglePause,
+    undoLastSet,
+  };
 }

@@ -15,6 +15,7 @@ export function WorkoutRestScreen({
   onFinishRest,
   onTogglePause,
   pausedAt,
+  undoButton,
 }: {
   cancelButton: ReactNode;
   durationSeconds: number;
@@ -24,10 +25,11 @@ export function WorkoutRestScreen({
   onFinishRest: () => void;
   onTogglePause: () => void;
   pausedAt: number | null;
+  undoButton: ReactNode;
 }) {
   const isPaused = pausedAt !== null;
   return (
-    <section className="mx-auto flex min-h-[calc(100dvh-12.75rem)] w-full max-w-sm flex-col justify-center gap-5 px-4 py-8 text-center lg:min-h-[calc(100dvh-4.75rem)]">
+    <section className="mx-auto flex min-h-[calc(100dvh-12.75rem)] w-full max-w-sm flex-col justify-center gap-5 px-4 py-8 text-center lg:min-h-[calc(100dvh-4.75rem)] lg:max-w-lg">
       <h1 className="text-sm font-semibold uppercase">Rest</h1>
       <WorkoutRestTimer
         durationSeconds={durationSeconds}
@@ -46,7 +48,7 @@ export function WorkoutRestScreen({
         </p>
       </div>
       <Button
-        className="min-h-11 w-full"
+        className="mx-auto min-h-11 w-full max-w-sm"
         disabled={isPaused}
         onClick={onFinishRest}
         type="button"
@@ -54,8 +56,11 @@ export function WorkoutRestScreen({
       >
         Skip Rest
       </Button>
-      <WorkoutPauseButton isPaused={isPaused} onTogglePause={onTogglePause} />
-      {cancelButton}
+      <div className="flex flex-wrap justify-center gap-3">
+        <WorkoutPauseButton isPaused={isPaused} onTogglePause={onTogglePause} />
+        {cancelButton}
+        {undoButton}
+      </div>
     </section>
   );
 }
