@@ -7,7 +7,7 @@ type WorkoutStatsProps = {
   totalExercises: number;
   completedSets: number;
   completedExercises: number;
-  finishedAt?: number;
+  clockStoppedAt?: number;
 };
 
 export function WorkoutStats({
@@ -16,12 +16,12 @@ export function WorkoutStats({
   totalExercises,
   completedSets,
   completedExercises,
-  finishedAt,
+  clockStoppedAt,
 }: WorkoutStatsProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
-    if (startedAt === null || finishedAt !== undefined) return;
+    if (startedAt === null || clockStoppedAt !== undefined) return;
 
     function updateElapsedTime() {
       if (startedAt === null) return;
@@ -33,11 +33,11 @@ export function WorkoutStats({
     const timer = window.setInterval(updateElapsedTime, 250);
 
     return () => window.clearInterval(timer);
-  }, [finishedAt, startedAt]);
+  }, [clockStoppedAt, startedAt]);
 
   const displayedSeconds =
-    finishedAt !== undefined && startedAt !== null
-      ? Math.max(0, Math.floor((finishedAt - startedAt) / 1000))
+    clockStoppedAt !== undefined && startedAt !== null
+      ? Math.max(0, Math.floor((clockStoppedAt - startedAt) / 1000))
       : elapsedSeconds;
   const minutes = String(Math.floor(displayedSeconds / 60)).padStart(2, '0');
   const seconds = String(displayedSeconds % 60).padStart(2, '0');

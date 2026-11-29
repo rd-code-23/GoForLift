@@ -5,15 +5,18 @@ export function WorkoutRestTimer({
   endsAt,
   durationSeconds,
   onFinish,
+  pausedAt,
 }: {
   endsAt: number;
   durationSeconds: number;
   onFinish: () => void;
+  pausedAt: number | null;
 }) {
   const durationMs = durationSeconds * 1000;
   const [remainingMs, setRemainingMs] = useState(durationMs);
 
   useEffect(() => {
+    if (pausedAt !== null) return;
     function updateCountdown() {
       const remaining = Math.max(0, Math.min(durationMs, endsAt - Date.now()));
       setRemainingMs(remaining);
@@ -26,10 +29,14 @@ export function WorkoutRestTimer({
     const interval = window.setInterval(updateCountdown, 100);
     updateCountdown();
     return () => window.clearInterval(interval);
-  }, [durationMs, endsAt, onFinish]);
+  }, [durationMs, endsAt, onFinish, pausedAt]);
 
-  const remainingSeconds = Math.ceil(remainingMs / 1000);
-  const progress = durationMs > 0 ? remainingMs / durationMs : 0;
+  const displayedMs =
+    pausedAt === null
+      ? remainingMs
+      : Math.max(0, Math.min(durationMs, endsAt - pausedAt));
+  const remainingSeconds = Math.ceil(displayedMs / 1000);
+  const progress = durationMs > 0 ? displayedMs / durationMs : 0;
   const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
   const seconds = String(remainingSeconds % 60).padStart(2, '0');
 
