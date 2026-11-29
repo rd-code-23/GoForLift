@@ -117,10 +117,9 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   expect(restTimer).toHaveTextContent('01:00');
   expect(screen.getByText('Set 2 of 3')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Skip Rest' })).toBeDisabled();
-  expect(screen.getByText(/^Set 3 of 3 ·/).closest('section')).toHaveClass(
-    'hidden',
-    'lg:block',
-  );
+  expect(
+    screen.queryByRole('heading', { name: 'Upcoming', hidden: true }),
+  ).not.toBeInTheDocument();
   const restStartedAt = Date.now();
   const clock = vi.spyOn(Date, 'now');
   clock.mockReturnValue(restStartedAt + 61_000);
