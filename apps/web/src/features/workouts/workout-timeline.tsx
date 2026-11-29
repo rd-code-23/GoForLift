@@ -6,7 +6,6 @@ export type WorkoutTimelineItem = {
   label: string;
   detail?: string;
   isCurrent?: boolean;
-  desktopOnly?: boolean;
 };
 
 export function WorkoutTimeline({
@@ -20,7 +19,6 @@ export function WorkoutTimeline({
       className={cn(
         'relative rounded-lg py-3 pr-3 pl-9',
         item.isCurrent && 'bg-primary/10',
-        item.desktopOnly && 'hidden lg:block',
       )}
       key={item.id}
     >

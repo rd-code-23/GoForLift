@@ -115,8 +115,9 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   await user.click(screen.getByRole('button', { name: 'Complete Set' }));
   const restTimer = screen.getByRole('timer', { name: 'Rest countdown' });
   expect(restTimer).toHaveTextContent('01:00');
-  expect(screen.getByText(/^Set 2 of 3 ·/)).toBeInTheDocument();
-  expect(screen.getByText(/^Set 3 of 3 ·/).closest('li')).toHaveClass(
+  expect(screen.getByText('Set 2 of 3')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Skip Rest' })).toBeDisabled();
+  expect(screen.getByText(/^Set 3 of 3 ·/).closest('section')).toHaveClass(
     'hidden',
     'lg:block',
   );
