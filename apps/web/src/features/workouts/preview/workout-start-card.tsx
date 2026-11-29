@@ -8,6 +8,7 @@ type WorkoutStartCardProps = {
   exerciseName: string;
   setNumber: number;
   hasStarted: boolean;
+  isPaused: boolean;
   onCompleteSet: () => void;
   onStart: () => void;
   nextExerciseName?: string;
@@ -18,6 +19,7 @@ export function WorkoutStartCard({
   exerciseName,
   setNumber,
   hasStarted,
+  isPaused,
   onCompleteSet,
   onStart,
   nextExerciseName,
@@ -45,6 +47,7 @@ export function WorkoutStartCard({
       </dl>
       <Button
         className="h-14 w-full text-lg"
+        disabled={isPaused}
         onClick={hasStarted ? onCompleteSet : onStart}
         type="button"
       >

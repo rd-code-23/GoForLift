@@ -104,7 +104,9 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   ).toBeVisible();
   expect(screen.getByText('Set 1 of 3')).toBeVisible();
   expect(screen.getByRole('timer')).toHaveTextContent('00:00');
+  expect(screen.getByRole('button', { name: 'Pause Workout' })).toBeDisabled();
   await user.click(screen.getByRole('button', { name: 'Start' }));
+  expect(screen.getByRole('button', { name: 'Pause Workout' })).toBeEnabled();
   expect(
     await screen.findByText(
       '00:01',
@@ -112,11 +114,17 @@ it('manages guest routines and custom exercises with only catalog reads', async 
       { timeout: 3000 },
     ),
   ).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Pause Workout' }));
+  expect(screen.getByRole('button', { name: 'Complete Set' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Resume Workout' }));
   await user.click(screen.getByRole('button', { name: 'Complete Set' }));
   const restTimer = screen.getByRole('timer', { name: 'Rest countdown' });
   expect(restTimer).toHaveTextContent('01:00');
   expect(screen.getByText('Set 2 of 3')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Skip Rest' })).toBeEnabled();
+  await user.click(screen.getByRole('button', { name: 'Pause Workout' }));
+  expect(screen.getByRole('button', { name: 'Skip Rest' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Resume Workout' }));
   expect(
     screen.queryByRole('heading', { name: 'Upcoming', hidden: true }),
   ).not.toBeInTheDocument();

@@ -5,6 +5,7 @@ import { useWorkoutRoutine } from './use-workout-routine';
 import { WorkoutExerciseOverview } from './preview/workout-exercise-overview';
 import { WorkoutStartCard } from './preview/workout-start-card';
 import { useWorkoutSession } from './session/use-workout-session';
+import { WorkoutPauseButton } from './session/workout-pause-button';
 import { WorkoutRestScreen } from './session/workout-rest-screen';
 import { WorkoutStats } from './session/workout-stats';
 
@@ -14,7 +15,7 @@ export function WorkoutPage({ routineId }: { routineId: string }) {
 
 function RoutineWorkout({ routineId }: { routineId: string }) {
   const { routine, isPending } = useWorkoutRoutine(routineId);
-  const { workout, startWorkout, completeSet, finishRest } =
+  const { workout, startWorkout, completeSet, finishRest, togglePause } =
     useWorkoutSession();
 
   if (isPending) {
@@ -40,7 +41,7 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
         <PageTitle>Workout Complete</PageTitle>
         <WorkoutStats
           startedAt={workout.startedAt}
-          finishedAt={workout.finishedAt}
+          clockStoppedAt={workout.finishedAt}
           completedSets={workout.completedSets}
           completedExercises={orderedExercises.length}
           totalSets={totalSets}
@@ -65,6 +66,8 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
         nextExercise={currentExercise}
         nextSetNumber={setNumber}
         onFinishRest={finishRest}
+        onTogglePause={togglePause}
+        pausedAt={workout.pausedAt}
       />
     );
   }
@@ -72,6 +75,8 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
   const nextExercise = orderedExercises[exerciseIndex + 1];
   const hasMoreSets = setNumber < currentExercise.sets;
   const startedAt = workout.phase === 'active' ? workout.startedAt : null;
+  const pausedAt = workout.phase === 'active' ? workout.pausedAt : null;
+  const isPaused = pausedAt !== null;
 
   function completeCurrentSet() {
     if (!currentExercise) return;
@@ -103,6 +108,7 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
             exerciseName={currentExercise.name}
             setNumber={setNumber}
             hasStarted={workout.phase === 'active'}
+            isPaused={isPaused}
             onCompleteSet={completeCurrentSet}
             onStart={startWorkout}
             nextExerciseName={nextExercise?.name}
@@ -111,12 +117,20 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
         <div className="lg:col-start-3 lg:row-start-1">
           <WorkoutStats
             startedAt={startedAt}
+            clockStoppedAt={pausedAt ?? undefined}
             completedExercises={exerciseIndex}
             completedSets={
               workout.phase === 'active' ? workout.completedSets : 0
             }
             totalExercises={orderedExercises.length}
             totalSets={totalSets}
+          />
+        </div>
+        <div className="lg:col-span-3 lg:row-start-2 lg:border-t lg:pt-4">
+          <WorkoutPauseButton
+            disabled={workout.phase === 'ready'}
+            isPaused={isPaused}
+            onTogglePause={togglePause}
           />
         </div>
         <div className="lg:col-start-1 lg:row-start-1">

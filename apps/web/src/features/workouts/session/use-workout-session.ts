@@ -3,17 +3,18 @@ import { useCallback, useState } from 'react';
 
 type SetPosition = { exerciseIndex: number; setNumber: number };
 type SessionProgress = { startedAt: number; completedSets: number };
+type RunningProgress = SessionProgress & { pausedAt: number | null };
 
 type WorkoutState =
   | { phase: 'ready' }
-  | ({ phase: 'active'; position: SetPosition } & SessionProgress)
+  | ({ phase: 'active'; position: SetPosition } & RunningProgress)
   | ({ phase: 'finished'; finishedAt: number } & SessionProgress)
   | ({
       phase: 'resting';
       position: SetPosition;
       endsAt: number;
       durationSeconds: number;
-    } & SessionProgress);
+    } & RunningProgress);
 
 export function useWorkoutSession() {
   const [workout, setWorkout] = useState<WorkoutState>({ phase: 'ready' });
@@ -24,6 +25,7 @@ export function useWorkoutSession() {
       phase: 'active',
       startedAt: Date.now(),
       completedSets: 0,
+      pausedAt: null,
       position: { exerciseIndex: 0, setNumber: 1 },
     });
   }
@@ -35,10 +37,16 @@ export function useWorkoutSession() {
     const now = Date.now();
 
     setWorkout((current) => {
-      if (current !== workout || current.phase !== 'active') return current;
+      if (
+        current !== workout ||
+        current.phase !== 'active' ||
+        current.pausedAt !== null
+      )
+        return current;
       const progress = {
         startedAt: current.startedAt,
         completedSets: current.completedSets + 1,
+        pausedAt: null,
       };
       if (!nextPosition)
         return { ...progress, phase: 'finished', finishedAt: now };
@@ -57,15 +65,40 @@ export function useWorkoutSession() {
 
   const finishRest = useCallback(() => {
     setWorkout((current) => {
-      if (current.phase !== 'resting') return current;
+      if (current.phase !== 'resting' || current.pausedAt !== null)
+        return current;
       return {
         phase: 'active',
         startedAt: current.startedAt,
         completedSets: current.completedSets,
+        pausedAt: null,
         position: current.position,
       };
     });
   }, []);
 
-  return { workout, startWorkout, completeSet, finishRest };
+  function togglePause() {
+    const now = Date.now();
+    setWorkout((current) => {
+      if (current.phase !== 'active' && current.phase !== 'resting')
+        return current;
+      if (current.pausedAt === null) return { ...current, pausedAt: now };
+
+      const pausedDuration = now - current.pausedAt;
+      const resumed = {
+        pausedAt: null,
+        startedAt: current.startedAt + pausedDuration,
+      };
+      if (current.phase === 'resting') {
+        return {
+          ...current,
+          ...resumed,
+          endsAt: current.endsAt + pausedDuration,
+        };
+      }
+      return { ...current, ...resumed };
+    });
+  }
+
+  return { workout, startWorkout, completeSet, finishRest, togglePause };
 }
