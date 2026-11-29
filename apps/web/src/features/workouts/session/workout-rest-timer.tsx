@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 export function WorkoutRestTimer({
   endsAt,
   durationSeconds,
+  onFinish,
 }: {
   endsAt: number;
   durationSeconds: number;
+  onFinish: () => void;
 }) {
   const durationMs = durationSeconds * 1000;
   const [remainingMs, setRemainingMs] = useState(durationMs);
@@ -15,13 +17,16 @@ export function WorkoutRestTimer({
     function updateCountdown() {
       const remaining = Math.max(0, Math.min(durationMs, endsAt - Date.now()));
       setRemainingMs(remaining);
-      if (remaining === 0) window.clearInterval(interval);
+      if (remaining === 0) {
+        window.clearInterval(interval);
+        onFinish();
+      }
     }
 
     const interval = window.setInterval(updateCountdown, 100);
     updateCountdown();
     return () => window.clearInterval(interval);
-  }, [durationMs, endsAt]);
+  }, [durationMs, endsAt, onFinish]);
 
   const remainingSeconds = Math.ceil(remainingMs / 1000);
   const progress = durationMs > 0 ? remainingMs / durationMs : 0;

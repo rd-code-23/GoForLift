@@ -116,15 +116,28 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   const restTimer = screen.getByRole('timer', { name: 'Rest countdown' });
   expect(restTimer).toHaveTextContent('01:00');
   expect(screen.getByText('Set 2 of 3')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Skip Rest' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Skip Rest' })).toBeEnabled();
   expect(
     screen.queryByRole('heading', { name: 'Upcoming', hidden: true }),
   ).not.toBeInTheDocument();
   const restStartedAt = Date.now();
   const clock = vi.spyOn(Date, 'now');
   clock.mockReturnValue(restStartedAt + 61_000);
-  expect(await screen.findByText('00:00')).toBe(restTimer);
+  expect(await screen.findByText('1 / 3')).toBeVisible();
   clock.mockRestore();
+  expect(
+    screen.queryByRole('timer', { name: 'Rest countdown' }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText('Set 2 of 3')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Complete Set' }));
+  await user.click(screen.getByRole('button', { name: 'Skip Rest' }));
+  expect(screen.getByText('Set 3 of 3')).toBeVisible();
+  expect(screen.getByText('2 / 3')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Complete Set' }));
+  expect(
+    screen.getByRole('heading', { name: 'Workout Complete' }),
+  ).toBeVisible();
+  expect(screen.getByText('3 / 3')).toBeVisible();
   firstVisit.unmount();
 
   expect(localStorage.getItem('goforlift-guest-exercises')).toContain(

@@ -14,7 +14,8 @@ export function WorkoutPage({ routineId }: { routineId: string }) {
 
 function RoutineWorkout({ routineId }: { routineId: string }) {
   const { routine, isPending } = useWorkoutRoutine(routineId);
-  const { workout, startWorkout, completeSet } = useWorkoutSession();
+  const { workout, startWorkout, completeSet, finishRest } =
+    useWorkoutSession();
 
   if (isPending) {
     return <LoadingState label="Loading routine…" />;
@@ -28,54 +29,103 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
     (first, second) => first.position - second.position,
   );
 
+  const totalSets = orderedExercises.reduce(
+    (total, exercise) => total + exercise.sets,
+    0,
+  );
+
+  if (workout.phase === 'finished') {
+    return (
+      <section className="mx-auto max-w-sm space-y-5">
+        <PageTitle>Workout Complete</PageTitle>
+        <WorkoutStats
+          startedAt={workout.startedAt}
+          finishedAt={workout.finishedAt}
+          completedSets={workout.completedSets}
+          completedExercises={orderedExercises.length}
+          totalSets={totalSets}
+          totalExercises={orderedExercises.length}
+        />
+      </section>
+    );
+  }
+
+  const { exerciseIndex, setNumber } =
+    workout.phase === 'ready'
+      ? { exerciseIndex: 0, setNumber: 1 }
+      : workout.position;
+  const currentExercise = orderedExercises[exerciseIndex];
+  if (!currentExercise) return <p role="alert">No exercise is available.</p>;
+
   if (workout.phase === 'resting') {
     return (
       <WorkoutRestScreen
         durationSeconds={workout.durationSeconds}
         endsAt={workout.endsAt}
-        exercises={orderedExercises}
+        nextExercise={currentExercise}
+        nextSetNumber={setNumber}
+        onFinishRest={finishRest}
       />
     );
   }
 
-  const [firstExercise, nextExercise] = orderedExercises;
-  const totalSets = orderedExercises.reduce(
-    (total, exercise) => total + exercise.sets,
-    0,
-  );
+  const nextExercise = orderedExercises[exerciseIndex + 1];
+  const hasMoreSets = setNumber < currentExercise.sets;
   const startedAt = workout.phase === 'active' ? workout.startedAt : null;
+
+  function completeCurrentSet() {
+    if (!currentExercise) return;
+    if (hasMoreSets) {
+      completeSet(currentExercise.restBetweenSetsSeconds, {
+        exerciseIndex,
+        setNumber: setNumber + 1,
+      });
+    } else {
+      completeSet(
+        // A routine can leave between-exercise rest at zero. Use its set rest
+        // in that case so switching exercises still offers a countdown.
+        currentExercise.restAfterExerciseSeconds ||
+          currentExercise.restBetweenSetsSeconds,
+        nextExercise
+          ? { exerciseIndex: exerciseIndex + 1, setNumber: 1 }
+          : undefined,
+      );
+    }
+  }
 
   return (
     <section className="space-y-5">
       <PageTitle>{routine.name}</PageTitle>
-      {firstExercise ? (
-        <div className="mx-auto grid w-full max-w-xl items-start gap-5 lg:max-w-6xl lg:grid-cols-[minmax(9rem,13rem)_minmax(0,1fr)_minmax(9rem,13rem)]">
-          <div className="lg:col-start-2 lg:row-start-1">
-            <WorkoutStartCard
-              exercise={firstExercise}
-              exerciseName={firstExercise.name}
-              hasStarted={workout.phase === 'active'}
-              onCompleteSet={() =>
-                completeSet(firstExercise.restBetweenSetsSeconds)
-              }
-              onStart={startWorkout}
-              nextExerciseName={nextExercise?.name}
-            />
-          </div>
-          <div className="lg:col-start-3 lg:row-start-1">
-            <WorkoutStats
-              startedAt={startedAt}
-              totalExercises={orderedExercises.length}
-              totalSets={totalSets}
-            />
-          </div>
-          <div className="lg:col-start-1 lg:row-start-1">
-            <WorkoutExerciseOverview exercises={orderedExercises} />
-          </div>
+      <div className="mx-auto grid w-full max-w-xl items-start gap-5 lg:max-w-6xl lg:grid-cols-[minmax(9rem,13rem)_minmax(0,1fr)_minmax(9rem,13rem)]">
+        <div className="lg:col-start-2 lg:row-start-1">
+          <WorkoutStartCard
+            exercise={currentExercise}
+            exerciseName={currentExercise.name}
+            setNumber={setNumber}
+            hasStarted={workout.phase === 'active'}
+            onCompleteSet={completeCurrentSet}
+            onStart={startWorkout}
+            nextExerciseName={nextExercise?.name}
+          />
         </div>
-      ) : (
-        <p role="alert">This routine has no exercises.</p>
-      )}
+        <div className="lg:col-start-3 lg:row-start-1">
+          <WorkoutStats
+            startedAt={startedAt}
+            completedExercises={exerciseIndex}
+            completedSets={
+              workout.phase === 'active' ? workout.completedSets : 0
+            }
+            totalExercises={orderedExercises.length}
+            totalSets={totalSets}
+          />
+        </div>
+        <div className="lg:col-start-1 lg:row-start-1">
+          <WorkoutExerciseOverview
+            exercises={orderedExercises}
+            currentExerciseIndex={exerciseIndex}
+          />
+        </div>
+      </div>
     </section>
   );
 }

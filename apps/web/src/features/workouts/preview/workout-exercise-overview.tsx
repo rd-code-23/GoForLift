@@ -3,13 +3,15 @@ import { WorkoutTimeline } from '../workout-timeline';
 
 export function WorkoutExerciseOverview({
   exercises,
+  currentExerciseIndex,
 }: {
   exercises: ReadonlyArray<{ name: string; position: number }>;
+  currentExerciseIndex: number;
 }) {
   const items = exercises.map((exercise, index) => ({
     id: exercise.position,
     label: exercise.name,
-    isCurrent: index === 0,
+    isCurrent: index === currentExerciseIndex,
   }));
 
   return (
