@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 type WorkoutStartCardProps = {
   exercise: CreateRoutineInput['exercises'][number];
   exerciseName: string;
+  setNumber: number;
   hasStarted: boolean;
   onCompleteSet: () => void;
   onStart: () => void;
@@ -15,6 +16,7 @@ type WorkoutStartCardProps = {
 export function WorkoutStartCard({
   exercise,
   exerciseName,
+  setNumber,
   hasStarted,
   onCompleteSet,
   onStart,
@@ -24,7 +26,9 @@ export function WorkoutStartCard({
     <section className="mx-auto w-full max-w-xl space-y-5 rounded-xl border bg-surface p-4 text-center sm:p-6">
       <div>
         <h2 className="text-2xl font-semibold sm:text-3xl">{exerciseName}</h2>
-        <p className="mt-1 text-muted-foreground">Set 1 of {exercise.sets}</p>
+        <p className="mt-1 text-muted-foreground">
+          Set {setNumber} of {exercise.sets}
+        </p>
       </div>
       <dl className="grid grid-cols-3 gap-2 sm:gap-3">
         <Target label="Target reps" value={exercise.targetReps} unit="reps" />
@@ -46,11 +50,11 @@ export function WorkoutStartCard({
       >
         {hasStarted ? 'Complete Set' : 'Start'}
       </Button>
-      {(exercise.sets > 1 || nextExerciseName) && (
+      {(setNumber < exercise.sets || nextExerciseName) && (
         <p className="rounded-lg bg-surface-elevated px-3 py-4 text-sm text-muted-foreground">
           Up Next:{' '}
-          {exercise.sets > 1
-            ? `Set 2 of ${exercise.sets} · ${exercise.targetReps} reps · ${exercise.weight} ${exercise.weightUnit}`
+          {setNumber < exercise.sets
+            ? `Set ${setNumber + 1} of ${exercise.sets} · ${exercise.targetReps} reps · ${exercise.weight} ${exercise.weightUnit}`
             : nextExerciseName}
         </p>
       )}
