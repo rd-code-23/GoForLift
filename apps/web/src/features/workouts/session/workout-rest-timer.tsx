@@ -28,7 +28,7 @@ export function WorkoutRestTimer({
   return (
     <div
       aria-label="Rest countdown"
-      className="py-16 text-center text-6xl font-semibold tabular-nums"
+      className="text-center text-6xl font-semibold tabular-nums"
       role="timer"
     >
       {minutes}:{seconds}

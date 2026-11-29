@@ -5,9 +5,8 @@ import { useWorkoutRoutine } from './use-workout-routine';
 import { WorkoutExerciseOverview } from './preview/workout-exercise-overview';
 import { WorkoutStartCard } from './preview/workout-start-card';
 import { useWorkoutSession } from './session/use-workout-session';
-import { WorkoutRestTimer } from './session/workout-rest-timer';
+import { WorkoutRestScreen } from './session/workout-rest-screen';
 import { WorkoutStats } from './session/workout-stats';
-import { WorkoutUpcoming } from './session/workout-upcoming';
 
 export function WorkoutPage({ routineId }: { routineId: string }) {
   return <RoutineWorkout key={routineId} routineId={routineId} />;
@@ -31,13 +30,11 @@ function RoutineWorkout({ routineId }: { routineId: string }) {
 
   if (workout.phase === 'resting') {
     return (
-      <div className="mx-auto grid w-full max-w-xl gap-5 lg:max-w-4xl lg:grid-cols-[minmax(0,1fr)_minmax(13rem,17rem)] lg:items-start">
-        <WorkoutRestTimer
-          durationSeconds={workout.durationSeconds}
-          endsAt={workout.endsAt}
-        />
-        <WorkoutUpcoming exercises={orderedExercises} />
-      </div>
+      <WorkoutRestScreen
+        durationSeconds={workout.durationSeconds}
+        endsAt={workout.endsAt}
+        exercises={orderedExercises}
+      />
     );
   }
 
