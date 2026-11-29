@@ -121,6 +121,10 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   const restTimer = screen.getByRole('timer', { name: 'Rest countdown' });
   expect(restTimer).toHaveTextContent('01:00');
   expect(screen.getByText('Set 2 of 3')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Cancel Workout' }));
+  expect(screen.getByText(/nothing will be saved to History/i)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Keep Working Out' }));
+  expect(screen.getByRole('timer', { name: 'Rest countdown' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Skip Rest' })).toBeEnabled();
   await user.click(screen.getByRole('button', { name: 'Pause Workout' }));
   expect(screen.getByRole('button', { name: 'Skip Rest' })).toBeDisabled();
@@ -151,6 +155,16 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   expect(localStorage.getItem('goforlift-guest-exercises')).toContain(
     'Narrow Press',
   );
+  const cancelVisit = await renderGuestApp();
+  await user.click(await screen.findByRole('link', { name: 'Start Workout' }));
+  await user.click(await screen.findByRole('button', { name: 'Start' }));
+  await user.click(screen.getByRole('button', { name: 'Cancel Workout' }));
+  await user.click(screen.getByRole('button', { name: 'Discard Workout' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Welcome, Guest' }),
+  ).toBeVisible();
+  cancelVisit.unmount();
+
   const secondVisit = await renderGuestApp();
   await user.click(await screen.findByRole('link', { name: /Push Day/ }));
   const name = await screen.findByLabelText('Routine Name');

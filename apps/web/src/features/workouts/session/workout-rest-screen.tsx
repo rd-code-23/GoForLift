@@ -1,11 +1,13 @@
 /** Centers the rest countdown, next set, and rest controls. */
 import type { CreateRoutineInput } from '@goforlift/contracts';
+import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { WorkoutPauseButton } from './workout-pause-button';
 import { WorkoutRestTimer } from './workout-rest-timer';
 
 export function WorkoutRestScreen({
+  cancelButton,
   durationSeconds,
   endsAt,
   nextExercise,
@@ -14,6 +16,7 @@ export function WorkoutRestScreen({
   onTogglePause,
   pausedAt,
 }: {
+  cancelButton: ReactNode;
   durationSeconds: number;
   endsAt: number;
   nextExercise: CreateRoutineInput['exercises'][number];
@@ -52,6 +55,7 @@ export function WorkoutRestScreen({
         Skip Rest
       </Button>
       <WorkoutPauseButton isPaused={isPaused} onTogglePause={onTogglePause} />
+      {cancelButton}
     </section>
   );
 }
