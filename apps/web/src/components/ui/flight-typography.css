@@ -1,0 +1,10 @@
+/* Defines reusable flight-deck title fonts. */
+@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@700&display=swap');
+
+.font-flight-display {
+  font-family: Oxanium, Bahnschrift, ui-sans-serif, sans-serif;
+}
+
+.font-flight-label {
+  font-family: Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif;
+}

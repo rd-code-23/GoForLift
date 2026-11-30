@@ -26,7 +26,9 @@ export function RoutinesLanding() {
 
   return (
     <section>
-      <PageTitle className="mb-6">Routines</PageTitle>
+      <PageTitle className="mb-6" variant="flight">
+        Routines
+      </PageTitle>
       {routineContent}
     </section>
   );
@@ -132,16 +134,17 @@ function RoutineCard({ routine }: RoutineCardProps) {
   const exerciseLabel = routine.exerciseCount === 1 ? 'exercise' : 'exercises';
 
   return (
-    <li className="rounded-xl border bg-surface shadow-sm">
-      <Link
-        className={cn(
-          'block rounded-t-xl p-5',
-          'transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        )}
-        params={{ routineId: routine.id }}
-        to="/routines/$routineId/edit"
-      >
-        <h2 className="text-lg font-semibold">{routine.name}</h2>
+    <li
+      className={cn(
+        'relative isolate before:pointer-events-none before:absolute before:inset-0 before:-z-10',
+        'before:bg-[color-mix(in_srgb,var(--surface-elevated)_85%,black)]',
+        'before:[clip-path:polygon(0_26px,12px_14px,24%_14px,calc(24%_+_14px)_0,calc(100%_-_16px)_0,100%_16px,100%_calc(100%_-_14px),calc(100%_-_14px)_100%,12px_100%,0_calc(100%_-_12px))]',
+      )}
+    >
+      <div className="p-5">
+        <h2 className="font-flight-label text-lg font-semibold tracking-wide text-[#a0a4ab]">
+          {routine.name}
+        </h2>
         {routine.description && (
           <p className="mt-1 text-sm text-muted-foreground">
             {routine.description}
@@ -159,11 +162,19 @@ function RoutineCard({ routine }: RoutineCardProps) {
             </span>
           )}
         </div>
-      </Link>
-      <div className="px-5 pb-5">
-        <Button asChild>
+      </div>
+      <div className="flex flex-wrap gap-3 px-5 pb-5">
+        <Button asChild size="keycap" variant="keycap">
           <Link params={{ routineId: routine.id }} to="/workouts/$routineId">
-            Start Workout
+            Start
+          </Link>
+        </Button>
+        <Button asChild size="keycap" variant="keycap">
+          <Link
+            params={{ routineId: routine.id }}
+            to="/routines/$routineId/edit"
+          >
+            Edit
           </Link>
         </Button>
       </div>

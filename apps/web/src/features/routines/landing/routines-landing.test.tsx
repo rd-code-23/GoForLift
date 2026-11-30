@@ -105,11 +105,14 @@ describe('routines landing', () => {
     ).toBeVisible();
     expect(screen.getByText('3 exercises')).toBeVisible();
     expect(screen.getByText('Mon, Wed, Fri')).toBeVisible();
-    expect(screen.getByRole('link', { name: /Upper Body/ })).toHaveAttribute(
+    expect(
+      screen.queryByRole('link', { name: /Upper Body/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute(
       'href',
       '/routines/26d34dc0-8e4c-4bd0-9e3b-7b839b44e486/edit',
     );
-    expect(screen.getByRole('link', { name: 'Start Workout' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Start' })).toHaveAttribute(
       'href',
       '/workouts/26d34dc0-8e4c-4bd0-9e3b-7b839b44e486',
     );

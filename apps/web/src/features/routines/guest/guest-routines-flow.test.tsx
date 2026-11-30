@@ -88,11 +88,13 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   ).toBeVisible();
   await user.click(await screen.findByRole('button', { name: 'Done' }));
   await user.click(await screen.findByRole('button', { name: 'Save' }));
-  expect(await screen.findByRole('link', { name: /Push Day/ })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'Push Day' }),
+  ).toBeVisible();
   expect(createGuestRoutinesStore().getState().routines[0]?.input.name).toBe(
     'Push Day',
   );
-  await user.click(screen.getByRole('link', { name: 'Start Workout' }));
+  await user.click(screen.getByRole('link', { name: 'Start' }));
   expect(
     await screen.findByRole('heading', { name: 'Push Day', level: 1 }),
   ).toBeVisible();
@@ -164,7 +166,7 @@ it('manages guest routines and custom exercises with only catalog reads', async 
     'Narrow Press',
   );
   const cancelVisit = await renderGuestApp();
-  await user.click(await screen.findByRole('link', { name: 'Start Workout' }));
+  await user.click(await screen.findByRole('link', { name: 'Start' }));
   await user.click(await screen.findByRole('button', { name: 'Start' }));
   await user.click(screen.getByRole('button', { name: 'Cancel Workout' }));
   await user.click(screen.getByRole('button', { name: 'Discard Workout' }));
@@ -174,14 +176,14 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   cancelVisit.unmount();
 
   const secondVisit = await renderGuestApp();
-  await user.click(await screen.findByRole('link', { name: /Push Day/ }));
+  await user.click(await screen.findByRole('link', { name: 'Edit' }));
   const name = await screen.findByLabelText('Routine Name');
   expect(name).toHaveValue('Push Day');
   expect(screen.getByText('Narrow Press')).toBeVisible();
   await user.clear(name);
   await user.type(name, 'Upper Body');
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  await user.click(await screen.findByRole('link', { name: /Upper Body/ }));
+  await user.click(await screen.findByRole('link', { name: 'Edit' }));
   await user.click(await screen.findByRole('button', { name: 'Add Exercise' }));
   await user.click(await screen.findByRole('link', { name: /Narrow Press/ }));
   await user.click(
@@ -193,7 +195,7 @@ it('manages guest routines and custom exercises with only catalog reads', async 
   ).toBeVisible();
   secondVisit.unmount();
   await renderGuestApp();
-  await user.click(await screen.findByRole('link', { name: /Upper Body/ }));
+  await user.click(await screen.findByRole('link', { name: 'Edit' }));
   await user.click(
     await screen.findByRole('button', { name: 'Delete Routine' }),
   );
